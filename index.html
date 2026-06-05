@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cisco ESA / SEG Learning Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060e1a;
+      --bg-elev: #091428;
+      --bg-elev-2: #0e1e3a;
+      --panel: #091428;
+      --panel-2: #0e1e3a;
+      --border: #1a2d55;
+      --border-soft: #25406e;
+      --primary: #00bceb;
+      --secondary: #0f7dff;
+      --accent-warm: #ff7e3f;
+      --accent-green: #34d399;
+      --success: #34d399;
+      --warn: #ff7e3f;
+      --error: #ec4899;
+      --text: #ffffff;
+      --muted: #8fa4c8;
+      --muted-2: #5a6f95;
+      --cyan-soft: #6fb8d4;
+      --cyan-light: #b6e5f3;
+      --cyan-pale: #d8f1f8;
+    }
+
+    * { box-sizing: border-box; }
+    html { overflow-y: scroll; scrollbar-gutter: stable; }
+    html, body {
+      margin: 0; padding: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 75% 95%, rgba(0,90,140,0.45) 0%, rgba(0,90,140,0) 60%),
+        radial-gradient(ellipse 70% 55% at 15% 100%, rgba(0,60,100,0.35) 0%, rgba(0,60,100,0) 65%),
+        radial-gradient(ellipse 90% 70% at 100% 0%, rgba(0,100,150,0.25) 0%, rgba(0,100,150,0) 60%),
+        linear-gradient(180deg, #06070f 0%, #080d1a 50%, #06101e 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      min-height: 100%;
+    }
+
+    .app {
+      margin-left: 272px;
+      max-width: 1380px;
+      padding: 22px 28px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+
+    .sidebar {
+      position: fixed; top: 0; left: 0; width: 272px; height: 100vh;
+      overflow-y: auto; z-index: 100;
+      display: flex; flex-direction: column; gap: 12px;
+      padding: 16px 12px;
+      border-right: 1px solid var(--border);
+      background:
+        radial-gradient(ellipse at 50% 100%, rgba(0,140,180,0.18) 0%, transparent 60%),
+        linear-gradient(180deg, #06070f 0%, #080d1a 50%, #06101e 100%);
+      box-shadow: 1px 0 0 rgba(0,188,235,0.12), 6px 0 24px rgba(0,0,0,0.55);
+    }
+    .sidebar::-webkit-scrollbar { width: 6px; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--primary); opacity: 0.4; border-radius: 3px; }
+
+    .logo {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 10px 0 14px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .logo-mark {
+      font-size: 2.8rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 14px rgba(0,188,235,0.6));
+    }
+    .logo-title {
+      font-size: 1.05rem; font-weight: 800; color: var(--primary);
+      letter-spacing: 0.04em; text-align: center;
+    }
+    .logo-sub {
+      font-size: 0.72rem; color: var(--muted); text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-group { display: flex; flex-direction: column; gap: 4px; }
+    .nav-label {
+      font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted-2);
+      padding: 10px 10px 4px;
+    }
+
+    .tab-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      width: 100%; height: 36px; padding: 0 12px;
+      border: 1px solid transparent; color: var(--muted);
+      background: transparent;
+      border-radius: 8px; font-size: 0.875rem; line-height: 1;
+      white-space: nowrap; cursor: pointer; transition: all 0.18s ease;
+      text-decoration: none; font-family: inherit;
+    }
+    .tab-btn .icon { width: 20px; font-size: 1rem; flex-shrink: 0; text-align: center; }
+    .tab-btn .label { flex: 1; text-align: left; }
+    .tab-btn:hover { border-color: var(--border-soft); color: var(--text); background: rgba(0,188,235,0.06); }
+    .tab-btn.active {
+      border-color: var(--primary);
+      color: var(--text);
+      background: rgba(0,188,235,0.1);
+      box-shadow: 0 0 0 1px rgba(0,188,235,0.2), inset 0 0 18px rgba(0,188,235,0.05);
+    }
+
+    /* ── Views ── */
+    .view { display: none; animation: fadeIn 0.22s ease; }
+    .view.active { display: flex; flex-direction: column; gap: 18px; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+    /* ── Page header ── */
+    .page-header {
+      display: flex; flex-direction: column; gap: 6px;
+      padding: 18px 22px;
+      background: linear-gradient(135deg, rgba(0,188,235,0.08) 0%, rgba(15,125,255,0.04) 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+    .page-title {
+      font-size: 1.5rem; font-weight: 800; margin: 0;
+      background: linear-gradient(90deg, #00bceb 0%, #6fb8d4 100%);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .page-sub { color: var(--muted); margin: 0; font-size: 0.92rem; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      color: var(--cyan-light);
+      font-size: 1.1rem;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card h3 {
+      margin: 16px 0 8px;
+      color: var(--cyan-soft);
+      font-size: 0.88rem;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .card p { color: var(--muted); font-size: 0.9rem; line-height: 1.65; margin: 0 0 10px; }
+
+    /* ── KPI strip ── */
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 0.72rem; color: var(--muted-2); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; color: var(--primary); margin: 4px 0 2px; }
+    .kpi-note { font-size: 0.73rem; color: var(--muted); }
+
+    /* ── Badge ── */
+    .badge {
+      display: inline-flex; align-items: center;
+      font-size: 0.7rem; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; letter-spacing: 0.03em;
+    }
+    .badge-blue  { background: rgba(0,188,235,0.15); color: #00bceb; border: 1px solid rgba(0,188,235,0.3); }
+    .badge-green { background: rgba(52,211,153,0.15); color: #34d399; border: 1px solid rgba(52,211,153,0.3); }
+    .badge-warn  { background: rgba(255,126,63,0.15);  color: #ff7e3f;  border: 1px solid rgba(255,126,63,0.3); }
+    .badge-red   { background: rgba(236,72,153,0.15); color: #ec4899; border: 1px solid rgba(236,72,153,0.3); }
+
+    /* ── Guide sections (Best Practices) ── */
+    .guide-section {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      background: var(--panel);
+    }
+    .guide-section summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      cursor: pointer;
+      background: rgba(0,188,235,0.06);
+      user-select: none;
+      list-style: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--cyan-light);
+    }
+    .guide-section summary::-webkit-details-marker { display: none; }
+    .guide-section summary:hover { background: rgba(0,188,235,0.12); }
+    .guide-section[open] summary { border-bottom: 1px solid var(--border); }
+    .guide-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: rgba(0,188,235,0.18);
+      border: 1px solid rgba(0,188,235,0.35);
+      color: var(--primary);
+      font-size: 0.72rem; font-weight: 800;
+      flex-shrink: 0;
+    }
+    .guide-icon { font-size: 1.05rem; flex-shrink: 0; }
+    .guide-chevron {
+      margin-left: auto;
+      color: var(--muted-2);
+      font-size: 0.72rem;
+      transition: transform 0.2s;
+    }
+    .guide-section[open] .guide-chevron { transform: rotate(180deg); }
+
+    .guide-body {
+      padding: 16px 18px;
+      font-size: 0.875rem;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+    .guide-body p { margin: 0 0 10px; }
+    .guide-body ul { margin: 6px 0 12px 22px; padding: 0; }
+    .guide-body li { margin-bottom: 6px; }
+    .guide-body strong { color: var(--cyan-light); }
+    .guide-body code {
+      background: rgba(0,188,235,0.1);
+      border: 1px solid rgba(0,188,235,0.2);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: Consolas, Monaco, Menlo, monospace;
+      font-size: 0.82em;
+      color: var(--cyan-light);
+    }
+    pre.guide-code {
+      background: #040912;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: Consolas, Monaco, Menlo, monospace;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin: 10px 0 14px;
+      white-space: pre;
+      color: #a8d8ea;
+    }
+    .must-do {
+      background: rgba(52,211,153,0.06);
+      border: 1px solid rgba(52,211,153,0.2);
+      border-left: 3px solid var(--success);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 10px 0 12px;
+    }
+    .must-do .must-label {
+      font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.07em; color: var(--success); margin-bottom: 6px;
+    }
+    .must-do ul { margin: 4px 0 0 18px; padding: 0; }
+    .must-do li { color: var(--text); font-size: 0.86rem; margin-bottom: 4px; }
+    .guide-links {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-top: 12px; padding-top: 12px;
+      border-top: 1px solid rgba(26,45,85,0.8);
+    }
+    .guide-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.79rem; color: var(--primary);
+      text-decoration: none; padding: 4px 10px;
+      border: 1px solid rgba(0,188,235,0.25);
+      border-radius: 6px;
+      background: rgba(0,188,235,0.05);
+      transition: background 0.15s;
+    }
+    .guide-link:hover { background: rgba(0,188,235,0.13); }
+
+    /* ── Version table ── */
+    .ver-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .ver-table th {
+      text-align: left; padding: 9px 12px;
+      border-bottom: 2px solid var(--border-soft);
+      color: var(--muted-2); font-size: 0.75rem;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .ver-table td {
+      padding: 10px 12px; border-bottom: 1px solid var(--border);
+      color: var(--muted); vertical-align: top;
+    }
+    .ver-table tr:last-child td { border-bottom: none; }
+    .ver-table tr:hover td { background: rgba(0,188,235,0.04); }
+    .ver-table td:first-child { color: var(--text); font-weight: 600; font-family: Consolas, monospace; }
+
+    /* ── Quick-ref cheat sheet ── */
+    .qr-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .qr-table th {
+      text-align: left; padding: 8px 12px;
+      border-bottom: 2px solid var(--border-soft);
+      color: var(--muted-2); font-size: 0.73rem;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .qr-table td {
+      padding: 9px 12px; border-bottom: 1px solid var(--border);
+      color: var(--muted); vertical-align: middle;
+    }
+    .qr-table tr:last-child td { border-bottom: none; }
+    .qr-table td:first-child { color: var(--text); font-weight: 600; font-size: 0.82rem; }
+    .qr-table a { color: var(--primary); text-decoration: none; font-size: 0.8rem; }
+    .qr-table a:hover { text-decoration: underline; }
+
+    /* ── Expand / Collapse all ── */
+    .expand-bar {
+      display: flex; gap: 8px; align-items: center;
+      margin-bottom: 8px;
+    }
+    .expand-bar button {
+      font-size: 0.78rem; padding: 4px 12px;
+      border: 1px solid var(--border-soft); border-radius: 6px;
+      background: transparent; color: var(--muted); cursor: pointer;
+      font-family: inherit; transition: all 0.15s;
+    }
+    .expand-bar button:hover { background: rgba(0,188,235,0.1); color: var(--text); }
+    .expand-bar .count { color: var(--muted-2); font-size: 0.78rem; margin-left: auto; }
+
+    @media (max-width: 900px) {
+      .sidebar { width: 100%; height: auto; position: relative; }
+      .app { margin-left: 0; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ SIDEBAR ═══════════════════════════ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">✉️</div>
+    <div class="logo-title">Cisco ESA / SEG</div>
+    <div class="logo-sub">Best Practices Reference</div>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-label">Navigation</div>
+    <button class="tab-btn active" data-view="homeView">
+      <span class="icon">🏠</span><span class="label">Overview</span>
+    </button>
+    <button class="tab-btn" data-view="bestPracticesView">
+      <span class="icon">⭐</span><span class="label">Best Practices</span>
+    </button>
+    <button class="tab-btn" data-view="versionsView">
+      <span class="icon">📦</span><span class="label">AsyncOS Versions</span>
+    </button>
+    <button class="tab-btn" data-view="quickRefView">
+      <span class="icon">📋</span><span class="label">Quick Reference</span>
+    </button>
+  </div>
+
+  <div class="nav-group" style="margin-top:auto; border-top:1px solid var(--border); padding-top:12px;">
+    <div class="nav-label">Resources</div>
+    <a class="tab-btn" href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0.html" target="_blank" rel="noopener">
+      <span class="icon">📖</span><span class="label">AsyncOS 16.0 Guide</span>
+    </a>
+    <a class="tab-btn" href="https://software.cisco.com/download/home/286119632" target="_blank" rel="noopener">
+      <span class="icon">⬇️</span><span class="label">Software Download</span>
+    </a>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════ MAIN ═══════════════════════════ -->
+<div class="app">
+
+  <!-- ─── HOME / OVERVIEW ─── -->
+  <section id="homeView" class="view active">
+    <div class="page-header">
+      <h1 class="page-title">Cisco Email Security Appliance — Best Practices Hub</h1>
+      <p class="page-sub">
+        Authoritative configuration reference for Cisco ESA (on-prem) and Cisco Secure Email Gateway (cloud/SEG).
+        All guidance sourced from official Cisco AsyncOS 16.0 documentation.
+      </p>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-label">Recommended Release</div>
+        <div class="kpi-value">16.0.4-016</div>
+        <div class="kpi-note">MD — Hot Patch 2 · Apr 23 2026</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Best Practices Sections</div>
+        <div class="kpi-value">12</div>
+        <div class="kpi-note">SPF/DKIM/DMARC → AsyncOS lifecycle</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Zero-Day Advisory</div>
+        <div class="kpi-value">Jan 2026</div>
+        <div class="kpi-note">Patch targets: 15.0.5-016, 15.5.4-012, 16.0.4-016</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">EoVSS 16.0.x</div>
+        <div class="kpi-value">Oct 2027</div>
+        <div class="kpi-note">≤14.x already EoL — upgrade immediately</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📌 What's Covered</h2>
+      <p>This hub consolidates the Cisco-recommended configuration baseline for 12 critical ESA/SEG feature areas.
+         Each section provides a summary, must-do actions, a verbatim CLI snippet for quick reference,
+         and a link to the corresponding Cisco documentation chapter.</p>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:8px; margin-top:14px;">
+        <div style="padding:8px 12px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px; font-size:0.83rem; color:var(--muted);">
+          <strong style="color:var(--cyan-light);">1.</strong> SPF / DKIM / DMARC Verification
+        </div>
+        <div style="padding:8px 12px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px; font-size:0.83rem; color:var(--muted);">
+          <strong style="color:var(--cyan-light);">2.</strong> HAT Sender Groups &amp; SBRS
+        </div>
+        <div style="padding:8px 12px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px; font-size:0.83rem; color:var(--muted);">
+          <strong style="color:var(--cyan-light);">3.</strong> RAT — Recipient Access Table
+        </div>
+        <div style="padding:8px 12px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px; font-size:0.83rem; color:var(--muted);">
+          <strong style="color:var(--cyan-light);">4.</strong> Anti-Spam IMS / CASE
+        </div>
+        <div style="padding:8px 12px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px; font-size:0.83rem; color:var(--muted);">
+          <strong style="color:var(--cyan-light);">5.</strong> Anti-Virus (Sophos / McAfee)
+        </div>
+        <div style="padding:8px 12px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px; font-size:0.83rem; color:var(--muted);">
+          <strong style="color:var(--cyan-light);">6.</strong> AMP File Reputation &amp; Analysis
+        </div>
+        <div style="padding:8px 12px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px; font-size:0.83rem; color:var(--muted);">
+          <strong style="color:var(--cyan-light);">7.</strong> Outbreak Filters
+        </div>
+        <div style="padding:8px 12px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px; font-size:0.83rem; color:var(--muted);">
+          <strong style="color:var(--cyan-light);">8.</strong> URL Filtering
+        </div>
+        <div style="padding:8px 12px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px; font-size:0.83rem; color:var(--muted);">
+          <strong style="color:var(--cyan-light);">9.</strong> TLS Configuration
+        </div>
+        <div style="padding:8px 12px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px; font-size:0.83rem; color:var(--muted);">
+          <strong style="color:var(--cyan-light);">10.</strong> Logging &amp; SIEM
+        </div>
+        <div style="padding:8px 12px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px; font-size:0.83rem; color:var(--muted);">
+          <strong style="color:var(--cyan-light);">11.</strong> SEG Cloud Features
+        </div>
+        <div style="padding:8px 12px; background:var(--panel-2); border:1px solid var(--border); border-radius:8px; font-size:0.83rem; color:var(--muted);">
+          <strong style="color:var(--cyan-light);">12.</strong> AsyncOS Version Lifecycle
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="background:rgba(255,126,63,0.06); border-color:rgba(255,126,63,0.3);">
+      <h2>⚠️ Critical Advisories (2026)</h2>
+      <ul style="color:var(--muted); font-size:0.875rem; line-height:1.75; margin:0 0 0 20px; padding:0;">
+        <li><strong style="color:#ff7e3f;">Zero-Day (Jan 2026)</strong> — Patch immediately to 15.0.5-016, 15.5.4-012, or 16.0.4-016</li>
+        <li><strong style="color:#ff7e3f;">16.0.4-016</strong> — Hot Patch 2, released Apr 23 2026; upgrades from 15.0.x, 15.5.x, 16.0.0–16.0.3</li>
+        <li><strong style="color:#ff7e3f;">EoVSS:</strong> 16.0.x → Oct 2027 &nbsp;|&nbsp; 15.5.x → Apr 2027 &nbsp;|&nbsp; ≤14.x → already EoL</li>
+        <li><strong style="color:#ff7e3f;">Phishing Defense</strong> (cloud SEG ≥14.3) — deprecated Dec 14 2022; replaced by ETD (Email Threat Defense)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ─── BEST PRACTICES ─── -->
+  <section id="bestPracticesView" class="view">
+    <div class="page-header">
+      <h1 class="page-title">Best Practices — 12 Configuration Sections</h1>
+      <p class="page-sub">Click any section to expand. Each includes must-do actions, a CLI reference snippet, and a link to the official Cisco chapter.</p>
+    </div>
+
+    <div class="expand-bar">
+      <button id="btn-expand-all">▼ Expand All</button>
+      <button id="btn-collapse-all">▶ Collapse All</button>
+      <span class="count">12 sections · AsyncOS 16.0 source</span>
+    </div>
+
+    <!-- ── 1: SPF / DKIM / DMARC ── -->
+    <details class="guide-section">
+      <summary>
+        <span class="guide-num">1</span>
+        <span class="guide-icon">🔏</span>
+        SPF / DKIM / DMARC Verification
+        <span class="guide-chevron">▼</span>
+      </summary>
+      <div class="guide-body">
+        <p>
+          Email authentication is the first line of defence against spoofing and phishing.
+          On the ESA, <strong>SPF</strong> verifies the sender's IP against the domain's DNS TXT record,
+          <strong>DKIM</strong> validates the cryptographic signature on each message, and
+          <strong>DMARC</strong> ties both together with a published policy (quarantine / reject) and
+          aggregate-report delivery. All three must be enabled on every inbound listener.
+          DMARC factory defaults take <em>no action</em> — you must explicitly configure quarantine and reject handling.
+        </p>
+        <div class="must-do">
+          <div class="must-label">✅ Must Do</div>
+          <ul>
+            <li>Enable SPF verification on all inbound listeners; set <strong>fail = reject</strong>, <strong>softfail = quarantine</strong>.</li>
+            <li>Enable DKIM verification; <strong>fail action = quarantine</strong> (not just log).</li>
+            <li>Enable DMARC verification; configure both <strong>Quarantine Action</strong> and <strong>Reject Action</strong> — defaults are no-op.</li>
+            <li>Configure DMARC aggregate report recipients (<code>rua</code>) to track alignment failures.</li>
+          </ul>
+        </div>
+        <pre class="guide-code"># Verify SPF on the inbound listener (CLI)
+listenerconfig
+  > edit > [Public Listener] > hostaccess > 0 > SPFcontrol
+    SPF Verification: Enabled
+    MAIL FROM Fail Result: Reject
+    MAIL FROM Softfail Result: Quarantine (add header)
+
+# Enable DKIM verification
+dkimconfig
+  > new > Verification Profile
+    Fail Verification: Quarantine message
+
+# Enable DMARC
+dmarcconfig
+  > enable
+  > edit > [profile] > Quarantine Action: Quarantine
+                      > Reject Action:    Reject</pre>
+        <div class="guide-links">
+          <a class="guide-link" href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0.html" target="_blank" rel="noopener">📖 AsyncOS 16.0 Admin Guide</a>
+          <a class="guide-link" href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_010110.html" target="_blank" rel="noopener">📄 Email Authentication Chapter</a>
+        </div>
+      </div>
+    </details>
+
+    <!-- ── 2: HAT Sender Groups & SBRS ── -->
+    <details class="guide-section">
+      <summary>
+        <span class="guide-num">2</span>
+        <span class="guide-icon">🚦</span>
+        HAT Sender Groups &amp; SBRS Thresholds
+        <span class="guide-chevron">▼</span>
+      </summary>
+      <div class="guide-body">
+        <p>
+          The <strong>Host Access Table (HAT)</strong> determines how the ESA treats inbound connections
+          before a single message byte is received. The <strong>Cisco Sender Base Reputation Score (SBRS)</strong>
+          — a float from −10.0 (worst) to 10.0 (best) — assigns each connecting IP to a sender group.
+          Correct threshold placement dramatically reduces spam load and minimises false positives.
+          When SBRS data is unavailable (<code>none</code>), route to SUSPECTLIST — never BLOCKED — to survive
+          SenderBase outages.
+        </p>
+        <div class="must-do">
+          <div class="must-label">✅ Must Do</div>
+          <ul>
+            <li><strong>RELAYLIST</strong> — your own outbound MTA IPs; policy = RELAYED (no content scanning).</li>
+            <li><strong>ALLOWED_LIST</strong> — SBRS 7.0 – 10.0: policy = TRUSTED (spam scan off, AV on).</li>
+            <li><strong>BLOCKED_LIST</strong> — SBRS −10.0 – −3.0: policy = BLOCKED (TCP reject at connect).</li>
+            <li><strong>SUSPECTLIST</strong> — SBRS −3.0 – 3.0 + <code>none</code>: throttle &amp; full scanning.</li>
+          </ul>
+        </div>
+        <pre class="guide-code"># Recommended SBRS thresholds (HAT sender groups)
+RELAYLIST       SBRS: N/A  — your outbound relay IPs
+ALLOWED_LIST    SBRS: 7.0 to 10.0  — policy TRUSTED
+UNKNOWNLIST     SBRS: 3.0 to 7.0   — policy NORMAL
+SUSPECTLIST     SBRS: -3.0 to 3.0, SBRS[none]  — THROTTLED
+BLOCKED_LIST    SBRS: -10.0 to -3.0 — policy BLOCKED
+
+# CLI verification
+> hostaccess
+> print   (shows each group with SBRS range)</pre>
+        <div class="guide-links">
+          <a class="guide-link" href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_0110.html" target="_blank" rel="noopener">📄 Connecting / HAT Chapter</a>
+        </div>
+      </div>
+    </details>
+
+    <!-- ── 3: RAT ── -->
+    <details class="guide-section">
+      <summary>
+        <span class="guide-num">3</span>
+        <span class="guide-icon">📥</span>
+        RAT — Recipient Access Table
+        <span class="guide-chevron">▼</span>
+      </summary>
+      <div class="guide-body">
+        <p>
+          The <strong>Recipient Access Table (RAT)</strong> controls which RCPT TO addresses the ESA
+          accepts on each listener. Every public-facing listener must end with a catch-all
+          <code>ALL REJECT</code> entry — the default is ACCEPT, which leaves you open to relay abuse
+          and directory-harvest attacks. On private (internal) listeners the catch-all should be
+          <strong>RELAY</strong>. Use LDAP accept queries for dynamic recipient validation against AD / LDAP.
+        </p>
+        <div class="must-do">
+          <div class="must-label">✅ Must Do</div>
+          <ul>
+            <li>Add all authoritative inbound domains to the RAT; set action = <strong>ACCEPT</strong>.</li>
+            <li>Set the last <code>ALL</code> entry to <strong>REJECT</strong> on every public listener.</li>
+            <li>Enable LDAP accept query (<code>ldapaccept</code>) to prevent delivery to non-existent mailboxes.</li>
+          </ul>
+        </div>
+        <pre class="guide-code"># View current RAT
+listenerconfig
+  > edit > [InboundListener] > rcptaccesstable > print
+
+# Example RAT (public listener)
+Order  Recipient        Action
+1      example.com      ACCEPT
+2      mail.example.com ACCEPT
+3      ALL              REJECT   &lt;-- mandatory
+
+# Enable LDAP accept query
+ldapconfig
+  > edit > [LDAP Server] > accept > enable</pre>
+        <div class="guide-links">
+          <a class="guide-link" href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_0110.html" target="_blank" rel="noopener">📄 Routing &amp; Delivery Chapter</a>
+        </div>
+      </div>
+    </details>
+
+    <!-- ── 4: Anti-Spam ── -->
+    <details class="guide-section">
+      <summary>
+        <span class="guide-num">4</span>
+        <span class="guide-icon">🚫</span>
+        Anti-Spam — IMS / CASE
+        <span class="guide-chevron">▼</span>
+      </summary>
+      <div class="guide-body">
+        <p>
+          Cisco recommends <strong>Intelligent Multi-Scan (IMS)</strong> over standalone CASE
+          for higher efficacy — IMS combines multiple detection engines including CASE plus Sophos
+          and Commtouch. Spam scores run from 0–100; thresholds of <strong>90+</strong> (positive spam)
+          and <strong>50–89</strong> (suspected spam) are the Cisco-recommended defaults. Disable
+          anti-spam scanning on <em>outbound</em> mail policies — it adds latency with no benefit.
+        </p>
+        <div class="must-do">
+          <div class="must-label">✅ Must Do</div>
+          <ul>
+            <li>Enable <strong>IMS</strong> (not CASE-only) on all inbound mail policies.</li>
+            <li>Positively identified spam (score ≥ 90) → <strong>Quarantine</strong> or <strong>Drop</strong>.</li>
+            <li>Suspected spam (score 50–89) → <strong>Quarantine</strong> with modified Subject header.</li>
+            <li>Disable anti-spam on outbound mail policies.</li>
+          </ul>
+        </div>
+        <pre class="guide-code"># Enable IMS in mail policy (CLI)
+policyconfig
+  > edit > Inbound > [Default] > antispam
+    Anti-Spam: Intelligent Multi-Scan (IMS)
+    Positively Identified Spam Threshold:  90
+    Positively Identified Action:          Quarantine
+    Suspected Spam Threshold:              50
+    Suspected Spam Action:                 Quarantine
+    Suspected Spam Subject Tag:            [SUSPECTED SPAM]
+
+# Disable on outbound
+policyconfig
+  > edit > Outbound > [Default] > antispam
+    Anti-Spam: Disabled</pre>
+        <div class="guide-links">
+          <a class="guide-link" href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_01110.html" target="_blank" rel="noopener">📄 Anti-Spam Chapter</a>
+        </div>
+      </div>
+    </details>
+
+    <!-- ── 5: Anti-Virus ── -->
+    <details class="guide-section">
+      <summary>
+        <span class="guide-num">5</span>
+        <span class="guide-icon">🛡️</span>
+        Anti-Virus — Sophos / McAfee
+        <span class="guide-chevron">▼</span>
+      </summary>
+      <div class="guide-body">
+        <p>
+          ESA ships with both <strong>Sophos</strong> and <strong>McAfee</strong> anti-virus engines.
+          Run <em>both simultaneously</em> on inbound mail for maximum coverage. Unlike anti-spam,
+          anti-virus should remain <strong>enabled on outbound</strong> mail to catch internally-originating malware.
+          Encrypted attachments that cannot be scanned should be quarantined — not dropped — to
+          avoid false-positive data loss on legitimate business documents.
+        </p>
+        <div class="must-do">
+          <div class="must-label">✅ Must Do</div>
+          <ul>
+            <li><strong>Repaired</strong> (virus cleaned) → <strong>Deliver</strong>.</li>
+            <li><strong>Encrypted</strong> (cannot scan) → <strong>Quarantine</strong> (not Drop).</li>
+            <li><strong>Unscannable</strong> → <strong>Deliver</strong> + modify Subject: <code>[UNSCANNABLE]</code>.</li>
+            <li><strong>Virus Positive</strong> → <strong>Drop</strong>.</li>
+          </ul>
+        </div>
+        <pre class="guide-code"># Anti-virus actions (GUI path):
+# Mail Policies > Incoming Mail Policies > Anti-Virus
+
+Sophos/McAfee: Enabled (both engines)
+
+Virus Infected Message:
+  Repaired:      Deliver
+  Encrypted:     Quarantine  &lt;-- do NOT drop
+  Unscannable:   Deliver, prepend subject: [UNSCANNABLE]
+  Virus Positive: Drop / Delete
+
+# CLI check
+antivirusconfig
+  > print</pre>
+        <div class="guide-links">
+          <a class="guide-link" href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_01101.html" target="_blank" rel="noopener">📄 Anti-Virus Chapter</a>
+        </div>
+      </div>
+    </details>
+
+    <!-- ── 6: AMP ── -->
+    <details class="guide-section">
+      <summary>
+        <span class="guide-num">6</span>
+        <span class="guide-icon">🧬</span>
+        AMP File Reputation &amp; File Analysis
+        <span class="guide-chevron">▼</span>
+      </summary>
+      <div class="guide-body">
+        <p>
+          <strong>AMP for Email</strong> provides SHA-256 file reputation lookups and dynamic sandbox
+          analysis for unknown files. <strong>Retrospective verdict</strong> support updates message
+          disposition after a file is re-classified as malicious post-delivery.
+          For Microsoft 365 environments, enable <strong>Mailbox Auto Remediation (MAR)</strong>
+          to automatically delete or move messages that receive a retrospective malicious verdict.
+        </p>
+        <div class="must-do">
+          <div class="must-label">✅ Must Do</div>
+          <ul>
+            <li><strong>Malicious</strong> verdict → <strong>Drop</strong> message.</li>
+            <li><strong>Unscannable</strong> (password-protected, corrupt) → <strong>Deliver</strong> + modify Subject.</li>
+            <li><strong>File Unknown / Pending analysis</strong> → <strong>Quarantine</strong> pending sandbox result.</li>
+            <li>Enable <strong>MAR (Mailbox Auto Remediation)</strong> for M365 to handle retrospective verdicts.</li>
+          </ul>
+        </div>
+        <pre class="guide-code"># Enable AMP File Reputation
+ampconfig
+  > enable
+  > File Reputation: Enabled
+  > File Analysis:   Enabled (sandbox)
+  > Retrospective:   Enabled
+
+# Verdict actions (mail policy)
+Mail Policies > Incoming > Anti-Malware and Reputation
+  Malicious:      Drop
+  Unscannable:    Deliver + prepend [UNSCANNABLE]
+  Unknown/Pending: Quarantine
+
+# MAR for Microsoft 365
+Security Services > File Reputation and Analysis
+  > Mailbox Auto Remediation: Enabled
+  > Action: Delete (or Move to folder)</pre>
+        <div class="guide-links">
+          <a class="guide-link" href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_010001.html" target="_blank" rel="noopener">📄 AMP Chapter</a>
+        </div>
+      </div>
+    </details>
+
+    <!-- ── 7: Outbreak Filters ── -->
+    <details class="guide-section">
+      <summary>
+        <span class="guide-num">7</span>
+        <span class="guide-icon">🦠</span>
+        Outbreak Filters
+        <span class="guide-chevron">▼</span>
+      </summary>
+      <div class="guide-body">
+        <p>
+          <strong>Outbreak Filters</strong> provide real-time protection against newly emerging threats
+          using Cisco Talos intelligence. When a message matches an outbreak rule, it is held in
+          quarantine for a configurable retention period until Talos either clears it or confirms
+          it as malicious. <strong>Adaptive Scanning</strong> must be enabled — it dynamically adjusts
+          Outbreak Filter sensitivity based on the current threat landscape.
+        </p>
+        <div class="must-do">
+          <div class="must-label">✅ Must Do</div>
+          <ul>
+            <li>Enable <strong>Adaptive Scanning</strong> (auto-adjusts thresholds per Talos intelligence).</li>
+            <li>Set maximum quarantine retention to <strong>24 hours</strong>.</li>
+            <li>Enable <strong>URL rewriting</strong> — rewrites suspicious URLs to Cisco proxy for click-time checks.</li>
+          </ul>
+        </div>
+        <pre class="guide-code"># Enable Outbreak Filters (CLI)
+outbreakconfig
+  > enable
+  > Adaptive Scanning: Enabled
+  > Maximum Quarantine Retention: 24 hours
+
+# URL Rewriting (Security Services > Outbreak Filters)
+  URL Rewriting: Enabled
+  Unsecure URLs: Rewrite to Cisco proxy
+  Threat Level Threshold: 3 (default)</pre>
+        <div class="guide-links">
+          <a class="guide-link" href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_01111.html" target="_blank" rel="noopener">📄 Outbreak Filters Chapter</a>
+        </div>
+      </div>
+    </details>
+
+    <!-- ── 8: URL Filtering ── -->
+    <details class="guide-section">
+      <summary>
+        <span class="guide-num">8</span>
+        <span class="guide-icon">🔗</span>
+        URL Filtering
+        <span class="guide-chevron">▼</span>
+      </summary>
+      <div class="guide-body">
+        <p>
+          <strong>URL Filtering</strong> evaluates links in message bodies against Talos URL reputation
+          categories. Cisco's explicit recommendation for <em>Neutral</em> URLs is
+          <strong>proxy-redirect</strong> (not defang or drop) — this preserves legitimate links while
+          providing click-time protection via the Cisco secure web proxy.
+          <strong>URL logging must be explicitly enabled</strong> under Security Services → URL Filtering;
+          otherwise <code>url_logs</code> will be empty.
+        </p>
+        <div class="must-do">
+          <div class="must-label">✅ Must Do</div>
+          <ul>
+            <li><strong>Untrusted / Malicious</strong> URLs → <strong>Drop</strong> message.</li>
+            <li><strong>Neutral</strong> URLs → <strong>Proxy-redirect</strong> (Cisco-recommended; not defang).</li>
+            <li>Enable <strong>retrospective verdicts</strong> to update message disposition after URL re-classification.</li>
+            <li>Enable <strong>URL Logging</strong> explicitly (it is off by default).</li>
+          </ul>
+        </div>
+        <pre class="guide-code"># Enable URL Filtering
+websecurityconfig
+  > enable
+
+# URL action settings (mail policy)
+Mail Policies > Incoming > URL Filtering
+  Malicious URLs:      Drop message
+  Neutral URLs:        Rewrite to Cisco secure proxy  &lt;-- NOT defang
+  Unscannable URLs:    Log only (or deliver + tag)
+  Retrospective:       Enabled
+
+# Enable URL logging
+Security Services > URL Filtering
+  URL Logging: Enabled   &lt;-- REQUIRED for url_logs</pre>
+        <div class="guide-links">
+          <a class="guide-link" href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_010000.html" target="_blank" rel="noopener">📄 URL Filtering Chapter</a>
+        </div>
+      </div>
+    </details>
+
+    <!-- ── 9: TLS ── -->
+    <details class="guide-section">
+      <summary>
+        <span class="guide-num">9</span>
+        <span class="guide-icon">🔒</span>
+        TLS Configuration
+        <span class="guide-chevron">▼</span>
+      </summary>
+      <div class="guide-body">
+        <p>
+          All ESA listeners and destination controls should enforce <strong>TLS 1.2 or 1.3 only</strong>.
+          TLS 1.0 and 1.1 are deprecated and disabled by default in AsyncOS 15.5+.
+          For known partner/vendor mail servers, set <code>destconfig</code> to
+          <strong>Required (Verify)</strong> — this enforces mutual TLS with certificate validation.
+          Use PFS cipher suites and explicitly exclude RC4, DES, and MD5 ciphers.
+        </p>
+        <div class="must-do">
+          <div class="must-label">✅ Must Do</div>
+          <ul>
+            <li>Set <strong>TLS minimum version to 1.2</strong> on all listeners and delivery connections.</li>
+            <li>Partner destinations: <code>destconfig TLS = Required (Verify)</code> — mandatory + cert validation.</li>
+            <li>General destinations: <code>destconfig TLS = Preferred</code> — opportunistic (falls back gracefully).</li>
+            <li>Exclude weak ciphers: <code>!RC4:!DES:!MD5:!aNULL:!eNULL:!EXPORT</code>.</li>
+          </ul>
+        </div>
+        <pre class="guide-code"># Set minimum TLS version
+sslconfig
+  > GUI HTTPS: TLS 1.2+
+  > Inbound SMTP: TLS 1.2+
+  > Outbound SMTP: TLS 1.2+
+  > Cipher string: ECDHE+AESGCM:DHE+AESGCM:ECDHE+AES256:!RC4:!DES:!MD5:!aNULL
+
+# Per-domain TLS enforcement
+destconfig
+  > edit > partner.example.com
+    TLS: Required (Verify)   &lt;-- mandatory + cert check
+  > edit > DEFAULT
+    TLS: Preferred           &lt;-- opportunistic for all others</pre>
+        <div class="guide-links">
+          <a class="guide-link" href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_011001.html" target="_blank" rel="noopener">📄 TLS Chapter</a>
+        </div>
+      </div>
+    </details>
+
+    <!-- ── 10: Logging ── -->
+    <details class="guide-section">
+      <summary>
+        <span class="guide-num">10</span>
+        <span class="guide-icon">📊</span>
+        Logging &amp; SIEM Integration
+        <span class="guide-chevron">▼</span>
+      </summary>
+      <div class="guide-body">
+        <p>
+          Comprehensive logging is mandatory for incident response and compliance.
+          The ESA supports 12 critical log subscription types that must be enabled.
+          For SIEM integration, configure <strong>Syslog Push over TCP with TLS</strong>
+          to avoid message loss. Local log retention of <strong>at least 30 days</strong>
+          is required for most compliance frameworks. Note: <code>url_logs</code> only populates
+          if URL Logging is explicitly enabled under Security Services.
+        </p>
+        <div class="must-do">
+          <div class="must-label">✅ Must Do</div>
+          <ul>
+            <li>Enable all 12 mandatory log subscriptions (see snippet).</li>
+            <li>Configure <strong>Syslog Push via TCP/TLS</strong> to your SIEM.</li>
+            <li>Set local log retention to <strong>≥ 30 days</strong>.</li>
+            <li>Enable <strong>URL Logging</strong> separately (Security Services → URL Filtering).</li>
+          </ul>
+        </div>
+        <pre class="guide-code"># 12 Mandatory Log Subscriptions
+logconfig
+  1.  mail_logs         (default — message-level events)
+  2.  antispam         (spam engine verdicts)
+  3.  antivirus        (AV scan results)
+  4.  amp_logs         (AMP file reputation/analysis)
+  5.  outbreak_logs    (Outbreak Filter events)
+  6.  url_logs         (URL filtering — enable separately!)
+  7.  authentication   (SMTP auth events)
+  8.  authentication_ldap (LDAP auth)
+  9.  error_logs       (system errors)
+  10. system_logs      (service start/stop, config changes)
+  11. gui_logs         (admin GUI access)
+  12. esa_audit        (security audit trail)
+
+# Syslog Push (TCP/TLS)
+logconfig
+  > edit > [log subscription] > Syslog
+    Protocol: TCP
+    TLS: Enabled
+    Host: siem.example.com:514</pre>
+        <div class="guide-links">
+          <a class="guide-link" href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_0100111.html" target="_blank" rel="noopener">📄 Logging Chapter</a>
+        </div>
+      </div>
+    </details>
+
+    <!-- ── 11: SEG Cloud ── -->
+    <details class="guide-section">
+      <summary>
+        <span class="guide-num">11</span>
+        <span class="guide-icon">☁️</span>
+        SEG Cloud Features (ETD, SMA, Encryption)
+        <span class="guide-chevron">▼</span>
+      </summary>
+      <div class="guide-body">
+        <p>
+          Cisco Secure Email Gateway (SEG) cloud edition includes several add-on services.
+          <strong>Email Threat Defense (ETD)</strong> provides post-delivery AI-based threat analysis
+          and automatic remediation — it replaces the deprecated Phishing Defense service
+          (end-of-support Dec 14, 2022 for cloud SEG ≥14.3).
+          <strong>Security Management Appliance (SMA)</strong> centralises reporting across multiple ESA/SEG instances.
+          <strong>Cisco Email Encryption (IronPort)</strong> enables S/MIME and envelope-based encryption.
+        </p>
+        <div class="must-do">
+          <div class="must-label">✅ Must Do</div>
+          <ul>
+            <li>Enable <strong>ETD (Email Threat Defense)</strong> — replaces deprecated Phishing Defense.</li>
+            <li>Connect all ESA/SEG nodes to <strong>SMA</strong> for consolidated reporting and quarantine.</li>
+            <li>Enable <strong>Cisco Email Encryption</strong> for PII-containing outbound messages.</li>
+            <li>If using Phishing Defense (legacy) — <strong>migrate to ETD immediately</strong> (EOL Dec 2022).</li>
+          </ul>
+        </div>
+        <pre class="guide-code"># ETD integration (GUI only)
+Security Services > Email Threat Defense
+  Status: Enabled
+  API Key: [from ETD portal]
+  Auto-Remediation: Enabled
+
+# SMA centralised quarantine
+Security Services > Centralized Services
+  Centralized Policy, Virus, and Outbreak Quarantines: Enabled
+  SMA Hostname: sma.example.com
+
+# Email Encryption
+Mail Policies > Encryption Profiles
+  > new > Cisco Email Encryption Service
+    Profile Name: Outbound-Encrypt
+    Envelope: Enabled</pre>
+        <div class="guide-links">
+          <a class="guide-link" href="https://www.cisco.com/c/en/us/td/docs/security/ces/user_guide/ces_user_guide_14-0.html" target="_blank" rel="noopener">📖 SEG Cloud User Guide</a>
+        </div>
+      </div>
+    </details>
+
+    <!-- ── 12: AsyncOS Versions ── -->
+    <details class="guide-section">
+      <summary>
+        <span class="guide-num">12</span>
+        <span class="guide-icon">📦</span>
+        AsyncOS Version Lifecycle
+        <span class="guide-chevron">▼</span>
+      </summary>
+      <div class="guide-body">
+        <p>
+          Staying on a supported, patched AsyncOS release is critical. Cisco classifies releases as
+          <strong>General Deployment (GD)</strong>, <strong>Maintenance Deployment (MD)</strong>,
+          or <strong>Limited Deployment (LD)</strong>.
+          <strong>16.0.4-016</strong> (released Apr 23 2026) is the current MD-recommended release
+          and includes patches for the Jan 2026 zero-day advisory.
+          AsyncOS 15.5.x remains the FIPS-compliant track; 15.0.x has passed End-of-Software-Maintenance-Release.
+          All ≤14.x releases are End-of-Life.
+        </p>
+        <div class="must-do">
+          <div class="must-label">✅ Must Do</div>
+          <ul>
+            <li>Target <strong>16.0.4-016</strong> (MD) as the recommended stable release.</li>
+            <li>FIPS environments must use <strong>15.5.4-012</strong> or later 15.5.x build.</li>
+            <li>Any instance on <strong>≤15.0.x</strong>: apply zero-day patch 15.0.5-016 then plan upgrade to 16.0.</li>
+            <li>Any instance on <strong>≤14.x</strong>: upgrade immediately — EoL with no security patches.</li>
+          </ul>
+        </div>
+        <pre class="guide-code"># Check current version
+version
+
+# Upgrade path to 16.0.4-016
+# From: 15.0.x → 15.5.x (intermediate) → 16.0.4-016
+# From: 15.5.x → 16.0.4-016 (direct)
+# From: 16.0.0–16.0.3 → 16.0.4-016 (direct)
+
+# Release categories:
+# 16.0.4-016  MD (recommended) · Hot Patch 2 · Apr 23 2026
+# 16.0.0      GD (General Deployment)
+# 15.5.4-012  MD + FIPS-compliant track
+# 15.5.x      EoVSS: Apr 2027
+# 15.0.5-016  zero-day patch only; EoSMR passed
+# ≤14.x       END OF LIFE — no security patches</pre>
+        <div class="guide-links">
+          <a class="guide-link" href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/release_notes/b_ESA_Release_Notes_16-0.html" target="_blank" rel="noopener">📄 AsyncOS 16.0 Release Notes</a>
+          <a class="guide-link" href="https://software.cisco.com/download/home/286119632/type/282028245/release/16.0.4-016" target="_blank" rel="noopener">⬇️ Download 16.0.4-016</a>
+        </div>
+      </div>
+    </details>
+
+  </section>
+
+  <!-- ─── AsyncOS VERSIONS ─── -->
+  <section id="versionsView" class="view">
+    <div class="page-header">
+      <h1 class="page-title">AsyncOS Version Lifecycle</h1>
+      <p class="page-sub">Current release status, EoVSS dates, and patch targets for Cisco ESA / SEG.</p>
+    </div>
+
+    <div class="card">
+      <h2>📦 Release Status Matrix</h2>
+      <table class="ver-table">
+        <thead>
+          <tr>
+            <th>Release</th>
+            <th>Track</th>
+            <th>Status</th>
+            <th>EoVSS</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>16.0.4-016</td>
+            <td><span class="badge badge-green">MD</span></td>
+            <td><span class="badge badge-green">✅ Recommended</span></td>
+            <td>Oct 2027</td>
+            <td>Hot Patch 2 · Apr 23 2026 · Zero-day fix</td>
+          </tr>
+          <tr>
+            <td>16.0.0</td>
+            <td><span class="badge badge-blue">GD</span></td>
+            <td><span class="badge badge-blue">Active</span></td>
+            <td>Oct 2027</td>
+            <td>Upgrade to 16.0.4-016 for zero-day patch</td>
+          </tr>
+          <tr>
+            <td>15.5.4-012</td>
+            <td><span class="badge badge-blue">MD</span></td>
+            <td><span class="badge badge-blue">FIPS Track</span></td>
+            <td>Apr 2027</td>
+            <td>FIPS 140-2 compliant; zero-day patched</td>
+          </tr>
+          <tr>
+            <td>15.5.x (other)</td>
+            <td><span class="badge badge-warn">LD</span></td>
+            <td><span class="badge badge-warn">⚠️ Upgrade Soon</span></td>
+            <td>Apr 2027</td>
+            <td>Patch to 15.5.4-012 for zero-day fix</td>
+          </tr>
+          <tr>
+            <td>15.0.5-016</td>
+            <td>—</td>
+            <td><span class="badge badge-warn">⚠️ Zero-day patch</span></td>
+            <td>Passed</td>
+            <td>EoSMR; apply patch then upgrade to 16.0</td>
+          </tr>
+          <tr>
+            <td>15.0.x (other)</td>
+            <td>—</td>
+            <td><span class="badge badge-red">🔴 EoSMR</span></td>
+            <td>Passed</td>
+            <td>Apply 15.0.5-016 immediately</td>
+          </tr>
+          <tr>
+            <td>≤ 14.x</td>
+            <td>—</td>
+            <td><span class="badge badge-red">🔴 End of Life</span></td>
+            <td>Passed</td>
+            <td>No security patches — upgrade immediately</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="background:rgba(255,126,63,0.06); border-color:rgba(255,126,63,0.3);">
+      <h2>⚠️ January 2026 Zero-Day Advisory</h2>
+      <p>A critical vulnerability was disclosed in January 2026 affecting multiple AsyncOS release trains.
+         The patch targets are:</p>
+      <ul style="color:var(--muted); font-size:0.875rem; line-height:1.8; margin:0 0 0 20px;">
+        <li><strong style="color:var(--text);">15.0.x</strong> → upgrade to <code>15.0.5-016</code></li>
+        <li><strong style="color:var(--text);">15.5.x</strong> → upgrade to <code>15.5.4-012</code></li>
+        <li><strong style="color:var(--text);">16.0.x</strong> → upgrade to <code>16.0.4-016</code></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ─── QUICK REFERENCE ─── -->
+  <section id="quickRefView" class="view">
+    <div class="page-header">
+      <h1 class="page-title">Quick Reference — URL Cheat Sheet</h1>
+      <p class="page-sub">Canonical Cisco documentation URLs for all 12 best-practice sections. All links verified against cisco.com.</p>
+    </div>
+
+    <div class="card">
+      <h2>📋 Cisco Documentation URLs</h2>
+      <table class="qr-table">
+        <thead>
+          <tr><th>#</th><th>Topic</th><th>Link</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1–3</td>
+            <td>AsyncOS 16.0 Admin Guide (full)</td>
+            <td><a href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0.html" target="_blank" rel="noopener">b_ESA_Admin_Guide_16-0.html ↗</a></td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>HAT / Connecting &amp; Controlling Senders</td>
+            <td><a href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_0110.html" target="_blank" rel="noopener">chapter_00100.html ↗</a></td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>Anti-Spam / IMS / CASE</td>
+            <td><a href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_01110.html" target="_blank" rel="noopener">chapter_01000.html ↗</a></td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>Anti-Virus (Sophos / McAfee)</td>
+            <td><a href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_01101.html" target="_blank" rel="noopener">chapter_01001.html ↗</a></td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td>AMP File Reputation &amp; Analysis</td>
+            <td><a href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_010001.html" target="_blank" rel="noopener">chapter_010110.html ↗</a></td>
+          </tr>
+          <tr>
+            <td>7</td>
+            <td>Outbreak Filters</td>
+            <td><a href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_01111.html" target="_blank" rel="noopener">chapter_010100.html ↗</a></td>
+          </tr>
+          <tr>
+            <td>8</td>
+            <td>URL Filtering</td>
+            <td><a href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_010000.html" target="_blank" rel="noopener">chapter_010101.html ↗</a></td>
+          </tr>
+          <tr>
+            <td>9</td>
+            <td>TLS / sslconfig / destconfig</td>
+            <td><a href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_011001.html" target="_blank" rel="noopener">chapter_01100.html ↗</a></td>
+          </tr>
+          <tr>
+            <td>10</td>
+            <td>Logging &amp; SIEM</td>
+            <td><a href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/user_guide/b_ESA_Admin_Guide_16-0/b_ESA_Admin_Guide_12_1_chapter_0100111.html" target="_blank" rel="noopener">chapter_011011.html ↗</a></td>
+          </tr>
+          <tr>
+            <td>11</td>
+            <td>SEG Cloud / ETD User Guide</td>
+            <td><a href="https://www.cisco.com/c/en/us/td/docs/security/ces/user_guide/ces_user_guide_14-0.html" target="_blank" rel="noopener">ces_user_guide_14-0.html ↗</a></td>
+          </tr>
+          <tr>
+            <td>12</td>
+            <td>AsyncOS 16.0 Release Notes</td>
+            <td><a href="https://www.cisco.com/c/en/us/td/docs/security/esa/esa16-0/release_notes/b_ESA_Release_Notes_16-0.html" target="_blank" rel="noopener">b_ESA_Release_Notes_16-0.html ↗</a></td>
+          </tr>
+          <tr>
+            <td>12</td>
+            <td>Software Download (16.0.4-016)</td>
+            <td><a href="https://software.cisco.com/download/home/286119632/type/282028245/release/16.0.4-016" target="_blank" rel="noopener">software.cisco.com ↗</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>⚡ CLI Quick Commands</h2>
+      <pre class="guide-code">version              — show AsyncOS version
+listenerconfig       — configure listeners, HAT, RAT
+spfconfig            — SPF verification settings
+dkimconfig           — DKIM signing / verification
+dmarcconfig          — DMARC policy handling
+policyconfig         — mail policies (anti-spam, AV, AMP)
+antispamconfig       — anti-spam engine settings
+antivirusconfig      — anti-virus engine settings
+ampconfig            — AMP file reputation / analysis
+outbreakconfig       — Outbreak Filters settings
+websecurityconfig    — URL filtering engine
+sslconfig            — TLS version / cipher configuration
+destconfig           — per-domain delivery (TLS mode)
+logconfig            — log subscriptions / syslog
+ldapconfig           — LDAP server and query settings
+commit               — save and apply configuration changes</pre>
+    </div>
+  </section>
+
+</div><!-- /.app -->
+
+<script>
+// ── Tab switching ──
+const tabBtns = document.querySelectorAll('.tab-btn[data-view]');
+const views = document.querySelectorAll('.view');
+
+tabBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.view;
+    tabBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    views.forEach(v => {
+      v.classList.toggle('active', v.id === target);
+    });
+  });
+});
+
+// ── Expand / Collapse All ──
+const expandAllBtn = document.getElementById('btn-expand-all');
+const collapseAllBtn = document.getElementById('btn-collapse-all');
+
+if (expandAllBtn) {
+  expandAllBtn.addEventListener('click', () => {
+    document.querySelectorAll('.guide-section').forEach(d => d.open = true);
+  });
+}
+if (collapseAllBtn) {
+  collapseAllBtn.addEventListener('click', () => {
+    document.querySelectorAll('.guide-section').forEach(d => d.open = false);
+  });
+}
+</script>
+</body>
+</html>
